@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+mangum
+sqlalchemy
+psycopg2-binary
+PyJWT
+passlib[bcrypt]
+bcrypt<4.0.0
+python-multipart
+pydantic
+pydantic-settings
+httpx
+python-dotenv
+redis
+google-cloud-storage

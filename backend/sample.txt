@@ -1,0 +1,10 @@
+$env:DATABASE_URL="postgresql://postgres:password@localhost:5435/ecommerce"
+
+$env:JWT_SECRET_KEY=(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+
+$env:DEBUG="true"
+
+$env:ENVIRONMENT="development"
+
+
+uv run --no-project python -c "from app.database import init_db; init_db()"

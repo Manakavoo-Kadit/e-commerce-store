@@ -1,0 +1,55 @@
+steps:
+  # Build admin frontend image
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - gcr.io/$PROJECT_ID/ecommerce-admin-frontend:latest
+      - -f
+      - admin-frontend/Dockerfile
+      - admin-frontend
+  
+  # Push admin frontend image
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - gcr.io/$PROJECT_ID/ecommerce-admin-frontend:latest
+
+  # Deploy admin frontend to Cloud Run
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ecommerce-admin-frontend
+      - --image
+      - gcr.io/$PROJECT_ID/ecommerce-admin-frontend:latest
+      - --region
+      - us-central1
+      - --platform
+      - managed
+      - --allow-unauthenticated
+      - --min-instances
+      - "0"
+      - --max-instances
+      - "10"
+      - --memory
+      - 256Mi
+      - --cpu
+      - "1"
+      - --port
+      - "5030"
+      - --timeout
+      - "300"
+      - --set-env-vars
+      - REACT_APP_API_URL=https://your-backend-url.run.app
+    id: deploy-admin-frontend
+
+images:
+  - gcr.io/$PROJECT_ID/ecommerce-admin-frontend:latest
+
+# Options for logging configuration
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+
