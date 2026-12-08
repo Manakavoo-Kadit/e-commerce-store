@@ -7,14 +7,10 @@ const isLocal = isBrowser && (
   window.location.hostname === '127.0.0.1'
 );
 
-// Use REACT_APP_API_URL from environment, or fallback to localhost for dev
-// Production: Cloud Run backend URL
 const baseURL = isLocal
   ? 'http://localhost:8000'
   : (process.env.REACT_APP_API_URL || 'http://localhost:8000');
-console.log('🌐 API Base URL:', baseURL);
 
-// Create axios instance with HTTPS
 const api = axios.create({
   baseURL: baseURL,
   timeout: 10000,
@@ -30,23 +26,24 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-
-    console.log('🚀 API Request ->', config.baseURL + config.url);
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Response interceptor to handle errors
+// Response interceptor to handle expired/invalid tokens without breaking login/signup error messages
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // Token expired or invalid
+    const requestUrl = error.config?.url || '';
+    const isAuthAttempt =
+      requestUrl.includes('/auth/login') || requestUrl.includes('/auth/signup');
+
+    if (error.response?.status === 401 && !isAuthAttempt) {
       localStorage.removeItem('token');
-      window.location.href = '/login';
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }
@@ -54,25 +51,34 @@ api.interceptors.response.use(
 
 // API endpoints with versioning
 export const endpoints = {
-  // Auth
   auth: {
     login: '/api/v1/auth/login',
     signup: '/api/v1/auth/signup',
     logout: '/api/v1/auth/logout',
     me: '/api/v1/auth/me',
     refresh: '/api/v1/auth/refresh',
+    changePassword: '/api/v1/auth/change-password',
+    forgotPassword: '/api/v1/auth/forgot-password',
+    resetPassword: '/api/v1/auth/reset-password',
+    addresses: '/api/v1/auth/addresses',
+    addressDetail: (id) => `/api/v1/auth/addresses/${id}`,
   },
-  
-  // Products
+
   products: {
-    list: '/api/v1/products/',  // Add trailing slash to avoid redirect
+    list: '/api/v1/products/',
     detail: (id) => `/api/v1/products/${id}`,
     categories: '/api/v1/products/categories',
     featured: '/api/v1/products/featured',
+    deals: '/api/v1/products/deals',
+    filtersMeta: '/api/v1/products/filters/meta',
+    deliveryEstimate: '/api/v1/products/delivery-estimate',
+    storeInfo: '/api/v1/products/store-info',
     search: '/api/v1/products/search/suggestions',
+    related: (id) => `/api/v1/products/${id}/related`,
+    reviews: (id) => `/api/v1/products/${id}/reviews`,
+    questions: (id) => `/api/v1/products/${id}/questions`,
   },
-  
-  // Cart
+
   cart: {
     get: '/api/v1/cart',
     add: '/api/v1/cart/add',
@@ -80,17 +86,18 @@ export const endpoints = {
     remove: (id) => `/api/v1/cart/items/${id}`,
     clear: '/api/v1/cart',
     count: '/api/v1/cart/count',
+    validatePromo: '/api/v1/cart/validate-promo',
   },
-  
-  // Orders
+
   orders: {
     create: '/api/v1/orders',
     list: '/api/v1/orders',
     detail: (id) => `/api/v1/orders/${id}`,
     tracking: (id) => `/api/v1/orders/${id}/tracking`,
+    cancel: (id) => `/api/v1/orders/${id}/cancel`,
+    returnOrder: (id) => `/api/v1/orders/${id}/return`,
   },
-  
-  // Admin
+
   admin: {
     stats: '/api/v1/admin/stats',
     products: {
@@ -105,8 +112,7 @@ export const endpoints = {
       updateStatus: (id) => `/api/v1/admin/orders/${id}/status`,
     },
   },
-  
-  // Favorites
+
   favorites: {
     list: '/api/v1/favorites',
     add: (productId) => `/api/v1/favorites/${productId}`,

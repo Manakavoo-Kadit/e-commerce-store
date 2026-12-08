@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatPrice } from '../utils/currency';
 
 const OrderModal = ({ isOpen, onClose, order, onUpdate }) => {
   const [formData, setFormData] = useState({
@@ -49,13 +50,6 @@ const OrderModal = ({ isOpen, onClose, order, onUpdate }) => {
     });
     setError('');
     onClose();
-  };
-
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(price);
   };
 
   if (!isOpen) return null;
