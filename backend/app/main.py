@@ -78,12 +78,8 @@ async def lifespan(app: FastAPI):
     print("🚀 Starting E-commerce Store Backend...", flush=True)
     print(f"📦 Python version: {sys.version}", flush=True)
     print(f"🌐 PORT environment variable: {os.getenv('PORT', 'not set')}", flush=True)
-    
-    # CRITICAL: Yield immediately - server MUST be ready NOW
-    print("✅ Application startup complete - server is ready!", flush=True)
-    yield
-    
-    # Initialize database in background AFTER server is ready
+
+    # Initialize database in background on startup without blocking server readiness
     if init_db:
         def init_db_background():
             try:
@@ -91,11 +87,15 @@ async def lifespan(app: FastAPI):
                 init_db()
             except Exception as e:
                 print(f"⚠️ Warning: Database initialization failed: {e}", flush=True)
-        
+
         import threading
         db_thread = threading.Thread(target=init_db_background, daemon=True)
         db_thread.start()
-    
+
+    # CRITICAL: Yield immediately - server MUST be ready NOW
+    print("✅ Application startup complete - server is ready!", flush=True)
+    yield
+
     # Shutdown
     print("🛑 Shutting down E-commerce Store Backend...", flush=True)
 
@@ -200,9 +200,15 @@ async def serve_upload_from_gcs(filename: str):
     """Serve uploaded images from GCS when requested via /uploads/ path"""
     try:
         GCS_BUCKET_NAME = os.getenv("GCS_BUCKET_NAME", "")
+        safe_filename = os.path.basename(filename)
+        if not safe_filename or safe_filename != filename.lstrip("/"):
+            raise HTTPException(status_code=400, detail="Invalid filename")
         if not GCS_BUCKET_NAME:
             # If GCS not configured, try local filesystem fallback
-            file_path = os.path.join("uploads", filename)
+            upload_root = os.path.realpath("uploads")
+            file_path = os.path.realpath(os.path.join(upload_root, safe_filename))
+            if not file_path.startswith(upload_root + os.sep):
+                raise HTTPException(status_code=400, detail="Invalid file path")
             if os.path.exists(file_path):
                 from fastapi.responses import FileResponse
                 return FileResponse(file_path)

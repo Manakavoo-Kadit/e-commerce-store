@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ProductModal from '../components/ProductModal';
 import { api, endpoints } from '../api/api';
+import { formatPrice } from '../utils/currency';
 
 const AdminProducts = () => {
   const [products, setProducts] = useState([]);
@@ -153,7 +154,7 @@ const AdminProducts = () => {
                   </div>
                   <div className="flex items-center space-x-6">
                     <div className="text-right">
-                      <div className="text-sm font-medium text-gray-900">${product.price}</div>
+                      <div className="text-sm font-medium text-gray-900">{formatPrice(product.price)}</div>
                       <div className="text-sm text-gray-500">Stock: {product.stock}</div>
                       {product.rating && (
                         <div className="text-xs text-gray-400">

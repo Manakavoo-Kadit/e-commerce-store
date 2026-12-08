@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api, endpoints } from '../api/api';
+import { formatPrice } from '../utils/currency';
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
@@ -93,7 +94,7 @@ const AdminDashboard = () => {
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Total Revenue</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  ${(stats?.total_revenue || 0).toFixed(2)}
+                  {formatPrice(stats?.total_revenue || 0)}
                 </p>
               </div>
             </div>
