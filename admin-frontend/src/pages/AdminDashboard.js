@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, endpoints } from '../api/api';
+import { formatPrice } from '../utils/currency';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -123,7 +124,7 @@ const AdminDashboard = () => {
               <div className="ml-5 w-0 flex-1">
                 <dl>
                   <dt className="text-sm font-medium text-gray-500 truncate">Total Revenue</dt>
-                  <dd className="text-lg font-medium text-gray-900">${stats.total_revenue.toFixed(2)}</dd>
+                  <dd className="text-lg font-medium text-gray-900">{formatPrice(stats.total_revenue)}</dd>
                 </dl>
               </div>
             </div>

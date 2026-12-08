@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import OrderModal from '../components/OrderModal';
 import { api, endpoints } from '../api/api';
+import { formatPrice } from '../utils/currency';
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState([]);
@@ -91,6 +92,7 @@ const AdminOrders = () => {
             <option value="processing">Processing</option>
             <option value="shipped">Shipped</option>
             <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
           </select>
         </div>
       </div>
@@ -119,7 +121,7 @@ const AdminOrders = () => {
                     </div>
                   </div>
                   <div className="flex items-center space-x-4">
-                    <div className="text-sm text-gray-900">${order.total}</div>
+                    <div className="text-sm text-gray-900">{formatPrice(order.total)}</div>
                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                       order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                       order.status === 'processing' ? 'bg-blue-100 text-blue-800' :

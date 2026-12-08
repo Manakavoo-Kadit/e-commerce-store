@@ -4,6 +4,7 @@ import { Heart, ShoppingCart, Star } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { api, endpoints } from '../api/api';
+import { formatPrice } from '../utils/currency';
 
 const Favorites = () => {
   const [favoriteProducts, setFavoriteProducts] = useState([]);
@@ -78,13 +79,6 @@ const Favorites = () => {
     } finally {
       setIsAdding(prev => ({ ...prev, [product.id]: false }));
     }
-  };
-
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(price);
   };
 
   const renderRating = (rating, reviewCount) => {

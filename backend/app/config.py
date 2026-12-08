@@ -8,10 +8,10 @@ class Settings(BaseSettings):
     # Also supports database_url for backward compatibility
     database_url: str = os.getenv("DATABASE_URL", "postgresql://postgres:password@localhost:5432/ecommerce")
     
-    # JWT - reads from JWT_SECRET_KEY, JWT_ALGORITHM, JWT_ACCESS_TOKEN_EXPIRE_MINUTES
-    secret_key: str = os.getenv("JWT_SECRET_KEY", "your-super-secret-key-change-in-production")
-    algorithm: str = os.getenv("JWT_ALGORITHM", "HS256")
-    access_token_expire_minutes: int = int(os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+    # JWT - reads from JWT_SECRET_KEY / SECRET_KEY, JWT_ALGORITHM / ALGORITHM, etc.
+    secret_key: str = os.getenv("JWT_SECRET_KEY") or os.getenv("SECRET_KEY") or "your-super-secret-key-change-in-production"
+    algorithm: str = os.getenv("JWT_ALGORITHM") or os.getenv("ALGORITHM") or "HS256"
+    access_token_expire_minutes: int = int(os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES") or os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES") or "30")
     
     # API Configuration
     ecommerce_api_url: str = "https://api.example.com"
@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = False
+        extra = "ignore"
 
 # Create settings instance
 settings = Settings()
